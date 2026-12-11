@@ -5,10 +5,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # The daily run repeats the pull request rows. The `previous-minor` row
-    # is added once `CORE_TAG` is v0.45.0 or later: the row builds the kit
-    # from the newest release of the previous minor, and only core 0.45 and
-    # later ship `crates/plugin-kit` there (see `plugin-ci.yml`).
+    # The daily run repeats the pull request rows. There is no
+    # `previous-minor` row: that row builds the kit from the newest release
+    # of the previous minor, and this package is smoked by the `release` and
+    # `nightly` kits only (see `plugin-ci.yml`).
     - cron: "17 3 * * *"
   workflow_dispatch:
 
@@ -25,9 +25,17 @@ permissions:
 
 jobs:
   plugin-ci:
-    uses: zajca/pohunek/.github/workflows/plugin-ci.yml@v0.44.0
+    # v0.46.1: the workflow provisions the pinned libghostty-vt and exports
+    # LIBGHOSTTY_VT_DIR, which the nightly row (core main) needs to build
+    # `pohunek-terminal-ghostty-sys`; the v0.44.0 workflow did not, so that
+    # row failed. v0.46.1 also carries the smoke fix: the kit polls the
+    # screen until it is non-empty instead of reading it once too early,
+    # which made the release row fail with "the session screen stayed
+    # empty". The workflow ref and `core-tag` both name the tag in
+    # `CORE_TAG`; `release.yml` pins the same one.
+    uses: zajca/pohunek/.github/workflows/plugin-ci.yml@v0.46.1
     with:
-      core-tag: v0.44.0
+      core-tag: v0.46.1
       rows: '["release", "nightly"]'
       package-dir: package
       corpus-dir: corpus
@@ -49,6 +57,21 @@ jobs:
       # The host-specific tokens live in a gitignored local file that the CI
       # does not have, so this row checks the generic tokens only.
       - run: python3 -I -B scripts/path-check.py --generic-only
+
+  range-check:
+    name: supported range runs to the next major
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # The owner rule (Refs zajca/pohunek#2825): the supported range runs to
+      # the next major, so a later minor is admitted without a new capture and
+      # the next major is refused. The smoke script repeats this check.
+      - run: python3 -I -B scripts/check-range.py
 
   daily-failure:
     name: report a failing daily run
