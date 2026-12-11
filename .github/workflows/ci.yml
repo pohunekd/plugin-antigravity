@@ -50,6 +50,21 @@ jobs:
       # does not have, so this row checks the generic tokens only.
       - run: python3 -I -B scripts/path-check.py --generic-only
 
+  range-check:
+    name: supported range runs to the next major
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # The owner rule (Refs zajca/pohunek#2825): the supported range runs to
+      # the next major, so a later minor is admitted without a new capture and
+      # the next major is refused. The smoke script repeats this check.
+      - run: python3 -I -B scripts/check-range.py
+
   daily-failure:
     name: report a failing daily run
     needs: plugin-ci

@@ -1,6 +1,6 @@
 # plugin-antigravity
 
-Pohunek runtime plugin for Google [Antigravity CLI](https://antigravity.google/docs/cli/reference) (`agy`), detection-only (`v0.1.0`).
+Pohunek runtime plugin for Google [Antigravity CLI](https://antigravity.google/docs/cli/reference) (`agy`), detection-only (`v0.1.1`).
 
 | | |
 |---|---|
@@ -8,11 +8,12 @@ Pohunek runtime plugin for Google [Antigravity CLI](https://antigravity.google/d
 | Package id | `pohunek.runtime.agy` |
 | Runtime id (`--agent`) | `agy` |
 | Upstream | Antigravity CLI release pinned in `compat/RELEASE` (`1.5.16`, verified on `1.5.13` and `1.5.16`) |
+| Supported range | `[1.5.13, 2.0.0)`: every later 1.x release is supported, the next major (`2.0.0`) is refused |
 | Status | **detection-only**: OSC 7501 program-status + screen detection, no resume |
 
 Install by id (after admission): `pohunek plugin install pohunek.runtime.agy`.
 
-## Scope of v0.1.0
+## Scope of v0.1.1
 
 - **Detection-only**: `[resume] supported = false` and `[native_reference] strategy = "none"`.
   Antigravity CLI generates its own conversation UUIDs (an unknown `--conversation <uuid>`
@@ -100,6 +101,7 @@ archive="$(echo dist/*.tar.zst)"
   --sha256 "sha256:$(shasum -a 256 "$archive" | cut -d' ' -f1)"
 ../core/target/debug/pohunek-plugin-kit detect-check --dir package --corpus corpus
 python3 -I -B scripts/path-check.py --generic-only
+python3 -I -B scripts/check-range.py
 mkdir -p release-dir
 cp ../core/target/debug/pohunek ../core/target/debug/pohunekd \
   ../core/target/debug/pohunek-sessiond release-dir/

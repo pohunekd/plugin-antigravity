@@ -3,7 +3,9 @@
 # live isolated root after the generic smoke checks pass.
 #
 # Checks:
-# - V3: descriptor [min, below) equals compat/compatibility-lock.json supported block;
+# - V3: the descriptor [min, below) range equals compat/compatibility-lock.json
+#   and runs to the next major: a later minor is admitted, 2.0.0 is refused
+#   (`scripts/check-range.py`);
 # - V3: installed `agy --version` matches the locked release;
 # - V5-core: the fresh unauthenticated smoke session reaches activity=blocked
 #   on the sign-in screen and refuses `pohunek session input` with
@@ -25,25 +27,20 @@ trap 'rm -f "$out"; [ -n "${TMPDIR:-}" ] || rm -rf "$tmpdir"' EXIT
 fail() { echo "smoke-agy: FAIL $1" >&2; [ -n "${2:-}" ] && printf '%s\n' "$2" >&2; exit 1; }
 ok() { echo "smoke-agy: ok $1"; }
 
-# V3: the descriptor's [min, below) range equals the lock's supported block.
-read -r min below < <(
-  python3 -c '
-import sys, tomllib
-doc = tomllib.loads(open(sys.argv[1], encoding="utf-8").read())
-vp = doc["runtime"]["version_probe"]
-print(vp["min"], vp["below"])
-' "$here/package/runtime.toml"
-)
-read -r lock_min lock_below locked < <(
+# V3: the descriptor's [min, below) range equals the lock's supported block,
+# runs to the next major (a later minor is admitted, 2.0.0 is refused) and
+# contains the locked release. `scripts/check-range.py` owns the rule and the CI
+# runs it on its own; the smoke repeats it inside the live isolated root.
+python3 -I -B "$here/scripts/check-range.py" "$here" ||
+  fail "range-check" "the descriptor's supported range is not the lock's range up to the next major"
+ok "range-check"
+
+read -r locked < <(
   python3 -c '
 import json, sys
-doc = json.load(open(sys.argv[1], encoding="utf-8"))
-print(doc["supported"]["min"], doc["supported"]["below"], doc["upstream"]["release"])
+print(json.load(open(sys.argv[1], encoding="utf-8"))["upstream"]["release"])
 ' "$here/compat/compatibility-lock.json"
 )
-[ "$min" = "$lock_min" ] || fail "lock-range" "min $min != lock $lock_min"
-[ "$below" = "$lock_below" ] || fail "lock-range" "below $below != lock $lock_below"
-ok "lock-range ($min / $below)"
 
 # V3 version probe: the installed upstream answers with the locked release.
 probed="$(agy --version)"

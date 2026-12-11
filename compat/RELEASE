@@ -2,6 +2,7 @@
 #
 # The upstream release the descriptor's `version_probe` range is verified
 # against. The descriptor's `min`/`below` range (`[min, below)`) contains
-# this lock (`min` is at most the lock); bump `below` past the next minor
-# when a fresh capture pins a newer release.
+# this lock (`min` is at most the lock) and runs to the next major
+# (`below` = `2.0.0`), so every later 1.x release is supported without a new
+# capture; the range moves only at a major release of the CLI.
 1.5.16

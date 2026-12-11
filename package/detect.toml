@@ -1,4 +1,4 @@
-# Detection manifest for the Antigravity CLI runtime (detection-only, v0.1.0).
+# Detection manifest for the Antigravity CLI runtime (detection-only, v0.1.1).
 #
 # Verified against real PTY captures of Antigravity CLI 1.5.16 and 1.5.13
 # across terminal widths 40 to 120 in both inline (`altScreenMode = "default"`)
