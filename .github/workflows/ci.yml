@@ -5,10 +5,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # The daily run repeats the pull request rows. The `previous-minor` row
-    # is added once `CORE_TAG` is v0.45.0 or later: the row builds the kit
-    # from the newest release of the previous minor, and only core 0.45 and
-    # later ship `crates/plugin-kit` there (see `plugin-ci.yml`).
+    # The daily run repeats the pull request rows. There is no
+    # `previous-minor` row: that row builds the kit from the newest release
+    # of the previous minor, and this package is smoked by the `release` and
+    # `nightly` kits only (see `plugin-ci.yml`).
     - cron: "17 3 * * *"
   workflow_dispatch:
 
@@ -25,9 +25,17 @@ permissions:
 
 jobs:
   plugin-ci:
-    uses: zajca/pohunek/.github/workflows/plugin-ci.yml@v0.44.0
+    # v0.46.1: the workflow provisions the pinned libghostty-vt and exports
+    # LIBGHOSTTY_VT_DIR, which the nightly row (core main) needs to build
+    # `pohunek-terminal-ghostty-sys`; the v0.44.0 workflow did not, so that
+    # row failed. v0.46.1 also carries the smoke fix: the kit polls the
+    # screen until it is non-empty instead of reading it once too early,
+    # which made the release row fail with "the session screen stayed
+    # empty". The workflow ref and `core-tag` both name the tag in
+    # `CORE_TAG`; `release.yml` pins the same one.
+    uses: zajca/pohunek/.github/workflows/plugin-ci.yml@v0.46.1
     with:
-      core-tag: v0.44.0
+      core-tag: v0.46.1
       rows: '["release", "nightly"]'
       package-dir: package
       corpus-dir: corpus
