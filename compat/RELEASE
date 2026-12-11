@@ -2,6 +2,8 @@
 #
 # The upstream release the descriptor's `version_probe` range is verified
 # against. The descriptor's `min`/`below` range (`[min, below)`) contains
-# this lock (`min` is at most the lock); bump `below` past the next minor
-# when a fresh capture pins a newer release.
+# this lock (`min` is at most the lock) and runs to the next major: every
+# later minor of this line is supported, and only the next major is refused.
+# A new major needs a new capture and a raised `below`; a re-verified floor
+# raises `min`.
 1.5.16

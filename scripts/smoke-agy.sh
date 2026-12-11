@@ -4,6 +4,8 @@
 #
 # Checks:
 # - V3: descriptor [min, below) equals compat/compatibility-lock.json supported block;
+# - V3: the range ends at the next major of `min`, so a later minor is accepted
+#   and the next major (`2.0.0`) is refused;
 # - V3: installed `agy --version` matches the locked release;
 # - V5-core: the fresh unauthenticated smoke session reaches activity=blocked
 #   on the sign-in screen and refuses `pohunek session input` with
@@ -44,6 +46,13 @@ print(doc["supported"]["min"], doc["supported"]["below"], doc["upstream"]["relea
 [ "$min" = "$lock_min" ] || fail "lock-range" "min $min != lock $lock_min"
 [ "$below" = "$lock_below" ] || fail "lock-range" "below $below != lock $lock_below"
 ok "lock-range ($min / $below)"
+
+# The range runs to the next major: every later minor of the verified line is
+# accepted, the next major is refused, so a newer minor needs no new capture.
+range_major="${min%%.*}"
+next_major="$((range_major + 1)).0.0"
+[ "$below" = "$next_major" ] || fail "range-major" "below $below != next major $next_major"
+ok "range-major ($min / $below)"
 
 # V3 version probe: the installed upstream answers with the locked release.
 probed="$(agy --version)"

@@ -1,18 +1,18 @@
 # plugin-antigravity
 
-Pohunek runtime plugin for Google [Antigravity CLI](https://antigravity.google/docs/cli/reference) (`agy`), detection-only (`v0.1.0`).
+Pohunek runtime plugin for Google [Antigravity CLI](https://antigravity.google/docs/cli/reference) (`agy`), detection-only (`v0.1.1`).
 
 | | |
 |---|---|
 | Repository | `pohunekd/plugin-antigravity` |
 | Package id | `pohunek.runtime.agy` |
 | Runtime id (`--agent`) | `agy` |
-| Upstream | Antigravity CLI release pinned in `compat/RELEASE` (`1.5.16`, verified on `1.5.13` and `1.5.16`) |
+| Upstream | Antigravity CLI release pinned in `compat/RELEASE` (`1.5.16`, verified on `1.5.13` and `1.5.16`); the supported range is `[1.5.13, 2.0.0)`, so every later minor of the `1.x` line is accepted and `2.0.0` is refused |
 | Status | **detection-only**: OSC 7501 program-status + screen detection, no resume |
 
 Install by id (after admission): `pohunek plugin install pohunek.runtime.agy`.
 
-## Scope of v0.1.0
+## Scope of v0.1.1
 
 - **Detection-only**: `[resume] supported = false` and `[native_reference] strategy = "none"`.
   Antigravity CLI generates its own conversation UUIDs (an unknown `--conversation <uuid>`

@@ -1,12 +1,13 @@
-# Runtime descriptor of the Antigravity CLI package (detection-only, v0.1.0).
+# Runtime descriptor of the Antigravity CLI package (detection-only, v0.1.1).
 #
 # Verified against Antigravity CLI 1.5.16 (compat/RELEASE) and 1.5.13.
-# The supported release range is `[min, below)`: `below` stays at the next
-# minor until captures of a newer release pass.
+# The supported release range is `[min, below)` and runs to the next major:
+# every later minor of the verified line is accepted and the next major is
+# refused, so the range does not wait for a capture of each newer minor.
 
 schema = 1
 id = "pohunek.runtime.agy"
-version = "0.1.0"
+version = "0.1.1"
 runtime_api = 1
 requires = [
     "launch-env-v1",
@@ -24,8 +25,10 @@ detect_manifest = "detect.toml"
 # arguments (exit 2, "unexpected argument ... Prompts are read only from
 # -p/--print, -i/--prompt-interactive, or stdin").
 prompt_arg = false
-# `agy --version` prints a bare `MAJOR.MINOR.PATCH` release on stdout.
-version_probe = { parser = "semver-v1", args = ["--version"], min = "1.5.13", below = "1.6.0" }
+# `agy --version` prints a bare `MAJOR.MINOR.PATCH` release on stdout; the
+# range runs to the next major, `1.5.13` is the verified floor and `2.0.0` the
+# first unsupported release.
+version_probe = { parser = "semver-v1", args = ["--version"], min = "1.5.13", below = "2.0.0" }
 
 # Disable the background self-updater so a pinned release cannot replace itself
 # under a running host.
